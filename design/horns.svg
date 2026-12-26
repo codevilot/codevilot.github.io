@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" id="codevilot">
+  <path fill="var(--face,#e53935)" d="M5 2 19 13H29L43 2 40 17 48 25 32 42 28 36 24 46 20 36 16 42 0 25 8 17Z"/>
+  <path fill="var(--eyes,#151515)" d="M16 14 5 25 16 36 20 32 13 25 20 18ZM32 14 43 25 32 36 28 32 35 25 28 18Z"/>
+</svg>

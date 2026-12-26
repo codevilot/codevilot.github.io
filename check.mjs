@@ -1,0 +1,41 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome'})
+try {
+const p=await browser.newPage({viewport:{width:1360,height:920},permissions:['clipboard-read','clipboard-write']})
+p.setDefaultTimeout(8000)
+p.on('pageerror',e=>console.log(e))
+const home=process.env.TEST_URL||'http://127.0.0.1:4322/'
+await p.goto(home)
+await p.waitForTimeout(350)
+await p.screenshot({path:'/tmp/edge.png'})
+await p.click('#play')
+await p.selectOption('select','Web')
+const expected=await p.locator('.row[data-tag="Web"]').count()
+assert.ok(expected>0)
+assert.equal(await p.locator('.row:visible').count(),expected)
+await p.click('#theme')
+await p.click('#search')
+await p.fill('dialog input','D405')
+await p.waitForSelector('dialog a:visible')
+await p.keyboard.press('Enter')
+await p.waitForURL('**/posts/369/')
+await p.locator('.snippet button').first().click()
+assert.ok((await p.evaluate(()=>navigator.clipboard.readText())).includes('Camera'))
+await p.click('#theme')
+await p.setViewportSize({width:390,height:844})
+for(const path of ['','posts/369/','posts/368/','posts/367/','posts/366/','posts/365/','posts/364/','posts/340/','posts/331/','posts/3/','tools/']){
+ const response=await p.goto(home+path)
+ assert.equal(response.status(),200)
+ await p.evaluate(()=>document.fonts.ready)
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390,path)
+ if(!path)await p.screenshot({path:'/tmp/mobile-edge.png'})
+}
+assert.equal(await p.locator('main a[href*="/elfkey-web/"]').count(),1)
+assert.equal(await p.locator('main a[href*="/vscode-lerobot-viewer/"]').count(),1)
+await p.setViewportSize({width:320,height:800})
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320)
+await p.click('nav a[href$="#articles"]')
+await p.getByRole('link',{name:'도구 모음'}).click()
+await p.waitForURL('**/tools/')
+} finally {await browser.close()}

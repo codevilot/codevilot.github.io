@@ -1,0 +1,42 @@
+---
+import Layout from '../components/Layout.astro'
+import {root} from '../data'
+import {tools} from '../tools'
+---
+<Layout title="도구 모음 | Codevilot">
+<section class="wrap">
+  <div class="mono">TOOLS</div>
+  <h1>도구 모음</h1>
+  <p>직접 만든 도구를 설치 없이 브라우저에서 사용해 보세요.</p>
+  <div class="tools">
+    {tools.map(tool=>{
+      const external=tool.href.startsWith('https://')
+      return (
+        <a href={external?tool.href:root+tool.href} target={external?'_blank':undefined} rel={external?'noopener noreferrer':undefined}>
+          <div class="mono">{tool.category.toUpperCase()}</div>
+          <h2>{tool.name}</h2>
+          <p>{tool.description}</p>
+          <div class="action">
+            <span>{tool.note}</span>
+            <strong>{external?'새 탭에서 열기 ↗':'열기 →'}</strong>
+          </div>
+        </a>
+      )
+    })}
+  </div>
+</section>
+</Layout>
+<style>
+section{padding:clamp(52px,7vw,100px) 0}
+.mono{color:var(--accent);font-weight:600}
+h1,h2{letter-spacing:-.045em;margin:16px 0}
+h1{font-size:clamp(38px,5vw,64px)}
+h2{font-size:clamp(27px,3vw,36px)}
+p{color:var(--muted);font-size:18px;line-height:1.65;margin:0}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px;margin-top:48px}
+.tools a{display:flex;flex-direction:column;padding:clamp(22px,3vw,42px);border:1px solid var(--line);background:var(--wash);transition:border-color .2s}
+.tools a:is(:hover,:focus-visible){border-color:var(--brand)}
+.tools p{flex:1;padding-bottom:36px;font-size:17px}
+.action{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+strong{color:var(--accent);font-size:16px}
+</style>

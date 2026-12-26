@@ -1,0 +1,72 @@
+---
+import {root,posts,link} from '../data'
+import 'pretendard/dist/web/variable/pretendardvariable.css'
+import '../styles/base.css'
+const {title='Codevilot'}=Astro.props
+const articles=await posts()
+const markUrl=root+'mark.svg?v=mustache-2'
+---
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title}</title>
+<link rel="icon" type="image/svg+xml" href={markUrl}/>
+<script is:inline>
+try { document.documentElement.dataset.theme=localStorage.theme||'light' } catch {}
+</script>
+</head>
+<body>
+<header><nav class="wrap">
+<a href={root} class="logo"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href={markUrl+'#codevilot'}/></svg>Codevilot</a>
+<a href={root+'#articles'}>기술 글</a><a href={root+'tools/'}>도구 모음</a>
+<button id="search" aria-label="검색 (⌘ K)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>⌘ K</kbd></button>
+<button id="theme" aria-label="밝은 테마와 어두운 테마 전환"><svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3a9 9 0 1 0 10.8 11Z"/></svg></button>
+</nav></header>
+<main><slot/></main>
+<footer class="wrap">© Codevilot<a href="#top">맨 위로 ↑</a></footer>
+<dialog data-index={root+"search.json"}>
+<form method="dialog"><input type="search" placeholder="제목, 분류, 본문 검색" aria-label="기술 글 검색" autofocus/><button>닫기</button></form>
+{articles.map(p=><a href={link(p.id)} data-id={p.id}>{p.data.title}<small>{p.data.tag}</small></a>)}
+<p hidden>검색 결과가 없습니다.</p>
+</dialog>
+<script>
+const dialog=document.querySelector('dialog')!
+const input=dialog.querySelector('input')!
+let index:Record<string,string>|undefined
+const openSearch=async()=>{
+ dialog.showModal();input.select()
+ if(!index){
+  try{
+   const res=await fetch(dialog.dataset.index!)
+   index=await res.json()
+   filterResults()
+  }catch{input.placeholder='제목, 분류 검색'}
+ }
+}
+document.querySelector('#search')!.addEventListener('click',openSearch)
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}
+})
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+function filterResults(){
+ const query=input.value.trim().toLowerCase()
+ let count=0
+ dialog.querySelectorAll('a').forEach(a=>{
+  a.hidden=!(a.textContent+' '+(index?.[a.dataset.id!]||'')).toLowerCase().includes(query)
+  if(!a.hidden)count++
+ })
+ dialog.querySelector('p')!.hidden=!!count
+}
+input.oninput=filterResults
+input.onkeydown=e=>{
+ if(e.key==='Enter'){e.preventDefault();dialog.querySelector<HTMLAnchorElement>('a:not([hidden])')?.click()}
+}
+document.querySelector('#theme')!.addEventListener('click',()=>{
+ const el=document.documentElement
+ el.dataset.theme=el.dataset.theme==='dark'?'light':'dark'
+ try{localStorage.theme=el.dataset.theme}catch{}
+})
+</script>
+</body></html>

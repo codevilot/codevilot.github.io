@@ -1,0 +1,56 @@
+---
+import Layout from '../../components/Layout.astro'
+import {posts,root} from '../../data'
+import {render} from 'astro:content'
+import '../../styles/post.css'
+export async function getStaticPaths(){
+ return (await posts()).map(post=>({params:{id:post.id},props:{post}}))
+}
+const {post}=Astro.props
+const {title,date,tag}=post.data
+const {Content,headings}=await render(post)
+const toc=headings.filter(h=>h.depth===(headings.some(x=>x.depth===2)?2:3))
+---
+<Layout title={title+' | Codevilot'}>
+<progress max="1" value="0" aria-label="읽기 진행률"></progress>
+<div class="wrap reading">
+<article>
+<a href={root+'#articles'}>← 기술 글</a>
+<h1>{title}</h1>
+<div class="mono">{tag} &nbsp; / &nbsp; {date}</div>
+<Content/>
+</article>
+<aside><b>이 글의 목차</b>{toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}</aside>
+</div>
+</Layout>
+<script>
+const bar=document.querySelector('progress')!
+const links=[...document.querySelectorAll<HTMLAnchorElement>('aside a')]
+const sections=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))))
+function update(){
+ bar.value=scrollY/Math.max(document.documentElement.scrollHeight-innerHeight,1)
+ const active=sections.findLastIndex(s=>s&&s.getBoundingClientRect().top<120)
+ links.forEach((a,i)=>a.classList.toggle('active',i===active))
+}
+addEventListener('scroll',update,{passive:true})
+update()
+document.querySelectorAll('article pre').forEach(pre=>{
+ const button=document.createElement('button')
+ button.textContent='복사'
+ button.onclick=async()=>{
+  try{await navigator.clipboard.writeText(pre.textContent||'');button.textContent='복사 완료'}
+  catch{button.textContent='복사 실패'}
+  setTimeout(()=>button.textContent='복사',1500)
+ }
+ const box=document.createElement('div')
+ box.className='snippet'
+ pre.replaceWith(box)
+ box.append(button,pre)
+})
+document.querySelectorAll('article table').forEach(table=>{
+ const box=document.createElement('div')
+ box.style.overflowX='auto'
+ table.replaceWith(box)
+ box.append(table)
+})
+</script>

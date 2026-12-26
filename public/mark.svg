@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" id="codevilot">
+  <path fill="var(--horns,#151515)" d="M6 21Q0 15 3 2Q9 10 19 10L13 21ZM42 21Q48 15 45 2Q39 10 29 10L35 21Z"/>
+  <path fill="var(--face,#e53935)" d="M3 28C3 15 12 8 24 8S45 15 45 28V43Q45 46 42 44L34 40L26 46Q24 47.5 22 46L14 40L6 44Q3 46 3 43Z"/>
+  <g fill="none" stroke="#151515" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m10.5 19 7 4.5-7 4.5"/>
+    <path opacity="var(--squint,1)" d="m37.5 19-7 4.5 7 4.5"/>
+  </g>
+  <ellipse opacity="var(--wink,0)" cx="34" cy="23.5" rx="3.4" ry="4.8" fill="#151515"/>
+  <path fill="#151515" d="M15 31c4 0 5-5 9-3 4-2 5 3 9 3-2 2-6 2.5-9 1-3 1.5-7 1-9-1Z"/>
+</svg>
