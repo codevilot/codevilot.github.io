@@ -1,6 +1,7 @@
 ---
 import {base,rootFor,posts,link} from '../data'
-import 'pretendard/dist/web/variable/pretendardvariable.css'
+import uiFont from '../styles/CodevilotUI.woff2?url'
+import textFont from '../styles/CodevilotText.woff2?url'
 import '../styles/base.css'
 const {title='Codevilot',noindex=false}=Astro.props
 const ko=Astro.url.pathname.startsWith(rootFor('ko'))
@@ -15,6 +16,8 @@ const markUrl=base+'mark.svg?v=mustache-2'
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="preload" href={uiFont} as="font" type="font/woff2" crossorigin="anonymous" fetchpriority="high"/>
+{ko && <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin="anonymous"/>}
 <title>{title}</title>
 {noindex && <meta name="robots" content="noindex"/>}
 <link rel="alternate" hreflang={ko?'en':'ko'} href={alternate}/>

@@ -67,3 +67,13 @@ npm run preview -- --host 127.0.0.1 --port 4324
 
 Chrome 설치 후 개발 서버를 켜고 `node check.mjs`를 실행합니다.
 정적 미리보기는 `TEST_URL=http://127.0.0.1:4324/ node check.mjs`로 검사합니다.
+
+## 웹 폰트
+
+첫 화면에서 쓰는 Pretendard 글자를 `CodevilotUI`에, 나머지 한글을 `CodevilotText`에 담았습니다.
+메뉴용 `CodevilotNav`는 Paperlogy에서 메뉴에 쓰는 글자만 추려 CSS에 포함합니다.
+느린 연결에서는 `font-display: optional`로 첫 화면의 시스템 글꼴을 유지합니다.
+
+일반 빌드는 저장소의 WOFF2를 사용합니다. 메뉴 문구가 바뀌거나 새 글에 빠진 글자가 있다면
+`npm ci` 후 `fonttools[woff]`가 설치된 Python 환경에서 `python3 scripts/subset-fonts.py`를 실행하고
+`src/styles/Codevilot*.woff2` 변경분도 커밋합니다.
