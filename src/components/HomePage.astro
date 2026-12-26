@@ -1,0 +1,132 @@
+---
+import Layout from './Layout.astro'
+import {posts,link,base} from '../data'
+import articleList from '../scripts/article-list.js?raw'
+const ko=Astro.props.ko
+const lang=ko?'ko':'en'
+const list=await posts(lang)
+---
+<Layout>
+<script is:inline slot="head">
+  (() => {
+    const html = document.documentElement
+    let mode = 'pages'
+    try {
+      if (localStorage.getItem('codevilot.articleView') === 'infinite') mode = 'infinite'
+    } catch {}
+    html.dataset.articleView = mode
+    html.dataset.listPending = ''
+  })()
+</script>
+<section class="hero">
+ <div class="wrap stage">
+ <button id="combine" style={{'--still-light':'url('+base+'layers-light.webp)', '--still-dark':'url('+base+'layers-dark.webp)'}} aria-label={ko?'세 계층 결합하기':'Combine the three layers'}>
+  <canvas aria-hidden="true"></canvas>
+ </button>
+ <div class="intro">
+ <div class="mono label">OMNIWARE ENGINEERING</div>
+ <h1>Codevilot<span>.</span></h1>
+ <p>{ko?'하드웨어부터 미들웨어, 소프트웨어까지':'Hardware, middleware, software.'}<br/>{ko?'문제 해결에 필요한 모든 계층을 직접 다룹니다.':'I work across the stack to solve problems.'}</p>
+ </div>
+ <div class="caption mono">
+ <button id="play" aria-label={ko?'애니메이션 일시정지':'Pause animation'}></button></div>
+ </div>
+</section>
+<section class="wrap" id="articles">
+<div class="heading"><h2>{ko?'기술 글':'Articles'}</h2><div class="mono">/ &nbsp; {list.length}</div>
+<select aria-label={ko?'분류 선택':'Select topic'}><option value="">{ko?'전체 분류':'All topics'}</option>{[...new Set(list.map(p=>p.data.tag))].map(tag=><option>{tag}</option>)}</select>
+<div class="modes" role="group" aria-label={ko?'글 목록 보기 방식':'Article view'}>
+  <button data-mode="pages" title={ko?'페이지 나누기':'Pagination'} aria-label={ko?'페이지 나누기':'Pagination'}>
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M5 20h2m4 0h2m4 0h2M8 8h8m-8 4h5"/></svg>
+  </button>
+  <button data-mode="infinite" title={ko?'무한 스크롤':'Infinite scroll'} aria-label={ko?'무한 스크롤':'Infinite scroll'}>
+    <svg viewBox="0 0 24 24"><path d="M12 12C9 8 8 7 6 7a5 5 0 0 0 0 10c4 0 8-10 12-10a5 5 0 0 1 0 10c-2 0-3-1-6-5Z"/></svg>
+  </button>
+</div>
+</div>
+{list.map(p=><a class="row" href={link(p.id,lang)} data-tag={p.data.tag}>
+<time>{p.data.date.replaceAll('-','.')}</time>
+<strong>{p.data.title}</strong><span>{p.data.tag}</span>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M6 5h13v13"/></svg>
+</a>)}
+<div class="pager" role="navigation" aria-label={ko?'글 목록 페이지':'Article pages'} hidden></div>
+<button class="more" hidden>{ko?'글 더 보기':'Show more'} ↓</button>
+</section>
+<script is:inline set:html={articleList}></script>
+</Layout>
+<script>
+import '../omniware'
+</script>
+<style>
+.hero{overflow:hidden;background:linear-gradient(105deg,var(--bg) 15%,var(--wash));border-bottom:1px solid var(--line)}
+.stage{position:relative;height:clamp(470px,38vw,570px);display:flex;align-items:center}
+#combine{position:absolute;right:-4%;width:64%;height:100%;top:0;touch-action:manipulation}
+canvas{display:block;width:100%;height:100%}
+.intro{z-index:1;pointer-events:none}
+.label,.caption,.heading{display:flex;align-items:center;gap:12px}
+.label{font-weight:600;letter-spacing:.13em;color:var(--accent)}
+.label:before{content:'';background:var(--brand);width:8px;height:8px}
+h1{font-size:clamp(64px,8.3vw,116px);line-height:.94;letter-spacing:-.059em;margin:27px 0;font-weight:680}
+h1 span{color:var(--brand)}
+p{line-height:1.65;font-size:clamp(16px,1.5vw,21px);color:var(--muted);letter-spacing:-.04em;margin:0}
+.caption{position:absolute;bottom:20px;right:0;font-size:11px}
+#combine:disabled{cursor:default}
+#combine:disabled canvas{background:var(--still-light) center/contain no-repeat}
+:global([data-theme=dark]) #combine:disabled canvas{background-image:var(--still-dark)}
+#combine:disabled ~ .caption{display:none}
+@media(min-width:801px) and (max-width:1020px){.intro p{font-size:15px}#combine{width:59%;right:-6%}}
+#play{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--bg)}
+#play:before{content:'';width:3px;height:10px;border-inline:2px solid}
+#play.paused:before{width:0;height:0;border:6px solid transparent;border-left:8px solid;margin-left:8px}
+.heading{
+ position:sticky;
+ top:0;
+ z-index:2;
+ background:var(--bg);
+ padding:18px 0;
+ border-bottom:1px solid var(--ink);
+ gap:16px;
+}
+.row{scroll-margin-top:88px}
+h2{font-size:32px;margin:0;letter-spacing:-.045em}
+select{margin-left:auto;font:inherit;font-size:15px;background:var(--bg);color:inherit;border:none;cursor:pointer;text-align:right;padding-right:5px}
+.row:not([hidden]){display:grid;align-items:center;grid-template-columns:125px 1fr auto 24px;gap:26px;border-bottom:1px solid var(--line);padding:30px 0}
+time,.row span{font:14px ui-monospace,monospace;color:var(--muted)}
+.row span{font-size:13px}
+strong{font-size:clamp(19px,1.6vw,23px);font-weight:600;letter-spacing:-.035em;line-height:1.45}
+.row svg{transition:transform .2s}
+.row:hover svg{transform:translate(3px,-3px)}
+#articles{margin-top:34px}
+:global(html[data-list-pending]) #articles{visibility:hidden}
+.modes{display:none}
+:global(html[data-article-view]) .modes{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px}
+.modes button{display:grid;place-items:center;width:34px;height:32px;border-radius:6px;color:var(--muted)}
+.modes svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.modes button:hover{color:var(--accent)}
+.modes [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pager:not([hidden]),.more:not([hidden]){display:flex;justify-content:center;align-items:center;margin:32px auto 0;gap:4px}
+.pager :global(button){width:38px;height:38px;border-radius:8px;font-size:15px;font-variant-numeric:tabular-nums}
+.pager :global([aria-current]){background:var(--ink);color:var(--bg)}
+.pager :global(button:disabled){opacity:.3;cursor:default}
+.more{padding:12px 20px;border:1px solid var(--line);border-radius:8px}
+@media(max-width:560px){
+.heading .mono{display:none}
+.heading{gap:8px}
+select{max-width:37%;font-size:14px}
+.pager :global(button){width:34px}
+}
+@media(max-width:800px){
+.stage{height:555px;align-items:start;padding-top:45px}
+h1{font-size:min(18vw,88px);margin:18px 0}
+#combine{top:228px;left:-5%;height:285px;width:110%}
+.caption{bottom:10px;font-size:10px}
+#articles{margin-top:20px}
+.heading{padding:12px 0}
+.row{scroll-margin-top:72px}
+h2{font-size:26px}
+.row:not([hidden]){grid-template-columns:auto 1fr auto;gap:12px;padding:22px 0}
+strong{grid-row:2;grid-column:1/3}
+.row svg{grid-row:2;grid-column:3}
+time,.row span{font-size:12px}
+}
+</style>

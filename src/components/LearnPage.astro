@@ -1,0 +1,16 @@
+---
+import Layout from './Layout.astro'
+const {ko}=Astro.props
+const title=ko?'학습':'Learn'
+---
+<Layout title={title+' | Codevilot'} noindex>
+  <section class="wrap">
+    <h1>{title}</h1>
+    <p>{ko?'학습 콘텐츠를 준비하고 있어요.':'Learning activities are coming soon.'}</p>
+  </section>
+</Layout>
+<style>
+  section{padding:clamp(42px,6vw,86px) 0;min-height:55vh}
+  h1{letter-spacing:-.045em;margin:0 0 12px;font-size:clamp(36px,5vw,68px)}
+  p{line-height:1.55;font-size:17px;color:var(--muted);margin:0}
+</style>

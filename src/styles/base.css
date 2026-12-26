@@ -49,3 +49,7 @@ small{display:block;color:var(--muted);margin-top:6px}
  .wrap{width:90%}
 }
 @media(max-width:380px){nav{gap:8px}.logo{font-size:16px}}
+nav #language{font:600 13px 'Pretendard Variable',sans-serif;letter-spacing:.04em;color:var(--muted)}
+nav #language:hover{color:var(--accent)}
+@media(max-width:480px){nav{gap:11px;font-size:13px}.logo{font-size:16px}}
+@media(max-width:370px){nav{gap:8px}.logo{font-size:14px}.logo .mark{width:22px}nav #language{font-size:12px}}

@@ -1,37 +1,62 @@
 ---
-import {root,posts,link} from '../data'
+import {base,rootFor,posts,link} from '../data'
 import 'pretendard/dist/web/variable/pretendardvariable.css'
 import '../styles/base.css'
-const {title='Codevilot'}=Astro.props
-const articles=await posts()
-const markUrl=root+'mark.svg?v=mustache-2'
+const {title='Codevilot',noindex=false}=Astro.props
+const ko=Astro.url.pathname.startsWith(rootFor('ko'))
+const lang=ko?'ko':'en'
+const root=rootFor(lang)
+const alternate=rootFor(ko?'en':'ko')+Astro.url.pathname.slice(root.length)
+const articles=await posts(lang)
+const markUrl=base+'mark.svg?v=mustache-2'
 ---
 <!doctype html>
-<html lang="ko">
+<html lang={lang}>
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>{title}</title>
+{noindex && <meta name="robots" content="noindex"/>}
+<link rel="alternate" hreflang={ko?'en':'ko'} href={alternate}/>
+<script is:inline define:vars={{alternate}}>
+try {
+  if(document.documentElement.lang==='en' && localStorage.getItem('codevilot.language')==='ko'){
+    document.documentElement.style.visibility='hidden'
+    location.replace(alternate+location.search+location.hash)
+  }
+} catch {}
+</script>
 <link rel="icon" type="image/svg+xml" href={markUrl}/>
 <script is:inline>
 try { document.documentElement.dataset.theme=localStorage.theme||'light' } catch {}
 </script>
+<slot name="head" />
 </head>
 <body>
 <header><nav class="wrap">
 <a href={root} class="logo"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href={markUrl+'#codevilot'}/></svg>Codevilot</a>
-<a href={root+'#articles'}>기술 글</a><a href={root+'tools/'}>도구 모음</a>
-<button id="search" aria-label="검색 (⌘ K)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>⌘ K</kbd></button>
-<button id="theme" aria-label="밝은 테마와 어두운 테마 전환"><svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3a9 9 0 1 0 10.8 11Z"/></svg></button>
+<a href={root+'#articles'}>{ko?'기술 글':'Articles'}</a><a href={root+'tools/'}>{ko?'도구 모음':'Tools'}</a>
+<a id="language" href={alternate} hreflang={ko?'en':'ko'} aria-label={ko?'Switch to English':'한국어로 전환'} title={ko?'English':'한국어'}>{ko?'EN':'KO'}</a>
+<button id="search" aria-label={ko?'검색 (⌘ K)':'Search (⌘ K)'}><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>⌘ K</kbd></button>
+<button id="theme" aria-label={ko?'밝은 테마와 어두운 테마 전환':'Toggle color theme'}><svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3a9 9 0 1 0 10.8 11Z"/></svg></button>
 </nav></header>
 <main><slot/></main>
-<footer class="wrap">© Codevilot<a href="#top">맨 위로 ↑</a></footer>
-<dialog data-index={root+"search.json"}>
-<form method="dialog"><input type="search" placeholder="제목, 분류, 본문 검색" aria-label="기술 글 검색" autofocus/><button>닫기</button></form>
-{articles.map(p=><a href={link(p.id)} data-id={p.id}>{p.data.title}<small>{p.data.tag}</small></a>)}
-<p hidden>검색 결과가 없습니다.</p>
+<footer class="wrap">© Codevilot<a href="#top">{ko?'맨 위로':'Back to top'} ↑</a></footer>
+<dialog data-index={base+"search.json"}>
+<form method="dialog"><input type="search" placeholder={ko?'제목, 분류, 본문 검색':'Search titles, topics and text'} aria-label={ko?'기술 글 검색':'Search articles'} autofocus/><button>{ko?'닫기':'Close'}</button></form>
+{articles.map(p=><a href={link(p.id,lang)} data-id={p.id}>{p.data.title}<small>{p.data.tag}</small></a>)}
+<p hidden>{ko?'검색 결과가 없습니다.':'No results found.'}</p>
 </dialog>
 <script>
+const korean=document.documentElement.lang==='ko'
+const language=document.querySelector<HTMLAnchorElement>('#language')!
+language.addEventListener('click',()=>{
+  const url=new URL(language.href)
+  url.search=location.search
+  if(location.hash==='#articles') url.hash=location.hash
+  language.href=url.href
+  try{localStorage.setItem('codevilot.language',korean?'en':'ko')}catch{}
+})
 const dialog=document.querySelector('dialog')!
 const input=dialog.querySelector('input')!
 let index:Record<string,string>|undefined
@@ -42,7 +67,7 @@ const openSearch=async()=>{
    const res=await fetch(dialog.dataset.index!)
    index=await res.json()
    filterResults()
-  }catch{input.placeholder='제목, 분류 검색'}
+  }catch{input.placeholder=korean?'제목, 분류 검색':'Search titles and topics'}
  }
 }
 document.querySelector('#search')!.addEventListener('click',openSearch)
