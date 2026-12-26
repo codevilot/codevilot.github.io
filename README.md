@@ -1,6 +1,6 @@
 # Codevilot
 
-[Blog · English](https://codevilot.github.io/blog/) · [블로그 · 한국어](https://codevilot.github.io/blog/ko/)
+[Blog · English](https://codevilot.github.io/) · [블로그 · 한국어](https://codevilot.github.io/ko/)
 
 하드웨어, 미들웨어, 소프트웨어를 넘나들며 해결한 문제와 직접 만든 도구를 공유합니다.
 Markdown으로 글을 관리하고 Astro로 정적 페이지를 생성합니다.
@@ -52,13 +52,13 @@ https://로 시작하는 주소는 새 탭에서 열립니다. 블로그 안에 
 
 ## GitHub Pages 배포
 
-`main` 브랜치에 푸시하면 [GitHub Actions](https://github.com/codevilot/blog/actions/workflows/pages.yml)가 사이트를 빌드하고 배포합니다.
+`main` 브랜치에 푸시하면 [GitHub Actions](https://github.com/codevilot/codevilot.github.io/actions/workflows/pages.yml)가 사이트를 빌드하고 배포합니다.
 
-도메인 루트는 `npm run build`로 빌드합니다. GitHub Pages의 /blog/ 경로는 다음과 같이 확인합니다.
+GitHub Pages와 동일하게 루트 경로에서 정적 빌드를 확인합니다.
 
 ```sh
-SITE_BASE=/blog/ npm run build
-SITE_BASE=/blog/ npm run preview -- --host 127.0.0.1 --port 4324
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4324
 ```
 
 배포 대상은 dist/입니다. 게시글과 검색 색인 모두 공개 파일이므로 비공개 초안은 src/posts/ 밖에서 작성하세요.
@@ -66,4 +66,4 @@ SITE_BASE=/blog/ npm run preview -- --host 127.0.0.1 --port 4324
 ## 브라우저 테스트
 
 Chrome 설치 후 개발 서버를 켜고 `node check.mjs`를 실행합니다.
-정적 미리보기는 `TEST_URL=http://127.0.0.1:4324/blog/ node check.mjs`로 검사합니다.
+정적 미리보기는 `TEST_URL=http://127.0.0.1:4324/ node check.mjs`로 검사합니다.
