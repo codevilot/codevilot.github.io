@@ -1,0 +1,61 @@
+.resume{max-width:920px;padding-block:40px 64px;letter-spacing:-.02em;line-height:1.65}
+.resume-tools,.resume-tools a,.resume .contacts,.resume h3{display:flex;align-items:center;gap:10px}
+.resume-tools .mono{margin-right:auto;color:var(--accent);font-weight:700;letter-spacing:.16em}
+.resume-tools a{border:1px solid var(--line);padding:8px 15px;border-radius:6px;font-size:14px;font-weight:600}
+.resume-tools a:last-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.resume-tools a:hover{color:var(--accent);background:var(--bg);border-color:var(--brand)}
+.resume-tools a[aria-busy=true]{cursor:progress;opacity:.65}
+.resume-status{color:var(--muted);font-size:14px;text-align:right;margin-top:8px}
+.resume-status:empty{display:none}
+.resume article{margin-top:36px}
+.resume :is(h1,h2,h3,ul,dl,dd,p){margin:0}
+.resume h1{font-size:clamp(44px,5vw,64px);letter-spacing:-.06em;line-height:1.12}
+.resume h1 span{color:var(--brand)}
+.resume .position{font-size:1.35em;font-weight:600;margin:6px 0 12px}
+.resume .contacts{gap:4px 22px;flex-wrap:wrap;font-size:.94em;color:var(--muted)}
+.resume .contacts a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.resume p span{display:block}
+.resume p{max-width:44em;font-size:1.12em;margin-top:22px}
+.resume section{margin-top:42px;border-top:1px solid var(--ink)}
+.resume h2{font-size:1.35em;letter-spacing:-.04em;margin:16px 0}
+.resume h2:before{content:'';display:inline-block;width:.36em;height:.36em;background:var(--brand);margin-right:.5em;vertical-align:middle}
+.resume .job,.resume dl div{display:grid;grid-template-columns:21% 1fr}
+.resume .job+.job{border-top:1px solid var(--line);padding-top:24px;margin-top:24px}
+.resume :is(dt,.period){font-size:.91em;font-weight:550;color:var(--muted);font-variant-numeric:tabular-nums}
+.resume .period{padding-top:.32em}
+.resume h3{font-size:1.2em;flex-wrap:wrap;gap:0 14px}
+.resume h3 span{font-size:.77em;font-weight:450;color:var(--muted)}
+.resume ul{list-style:none;padding:0}
+.resume li{margin-top:10px;color:var(--muted)}
+.resume strong{color:var(--ink);margin-right:.35em}
+.resume dt a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--brand)}
+.resume dt a:hover{color:var(--accent)}
+.resume dl div+div{margin-top:6px}
+@media screen and (max-width:700px){
+ .resume{font-size:15px;padding-top:24px}
+ .resume-tools a{padding:7px 9px;gap:5px;font-size:13px}
+ .resume .job,.resume dl div{display:block}
+ .resume .period{margin-bottom:4px}
+ .resume dl div+div{margin-top:14px}
+ .resume h3 span{width:100%}
+ .resume .contacts{display:grid}
+}
+.resume aside{display:flex;gap:10px 22px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:32px;padding-top:20px;font-size:.92em}
+.resume aside a{color:var(--muted)}
+.resume aside a:hover{color:var(--accent)}
+@page{size:A4;margin:12mm 15mm}
+@media print{
+ html:root, html:root[data-theme=dark]{--bg:white;--ink:#151515;--muted:#3e3e3e;--line:#ddd;color-scheme:light}
+ .resume aside,body>header,body>footer,.resume-tools,.resume-status,astro-dev-toolbar{display:none!important}
+ .resume.wrap{width:100%;padding:0;font-size:9.7pt;line-height:1.36;print-color-adjust:exact}
+ .resume article{margin:0}
+ .resume h1{font-size:30pt}
+ .resume .position{margin:2px 0 4px}
+ .resume p{margin-top:10px;max-width:none}
+ .resume section{margin-top:8px}
+ .resume h2{margin:4px 0}
+ .resume .job+.job{margin-top:7px;padding-top:7px}
+ .resume li{margin-top:3px}
+ .resume dl div+div{margin-top:2px}
+ .resume .job,.resume dl{break-inside:avoid}
+}

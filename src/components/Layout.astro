@@ -7,6 +7,7 @@ const {title='Codevilot',noindex=false}=Astro.props
 const ko=Astro.url.pathname.startsWith(rootFor('ko'))
 const lang=ko?'ko':'en'
 const root=rootFor(lang)
+const resume=Astro.url.pathname===root+'resume/'
 const alternate=rootFor(ko?'en':'ko')+Astro.url.pathname.slice(root.length)
 const articles=await posts(lang)
 const markUrl=base+'mark.svg?v=mustache-2'
@@ -20,7 +21,7 @@ const markUrl=base+'mark.svg?v=mustache-2'
 {ko && <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin="anonymous"/>}
 <title>{title}</title>
 {noindex && <meta name="robots" content="noindex"/>}
-<link rel="alternate" hreflang={ko?'en':'ko'} href={alternate}/>
+{!resume && <link rel="alternate" hreflang={ko?'en':'ko'} href={alternate}/>}
 <script is:inline define:vars={{alternate}}>
 try {
   if(document.documentElement.lang==='en' && localStorage.getItem('codevilot.language')==='ko'){
@@ -37,9 +38,10 @@ try { document.documentElement.dataset.theme=localStorage.theme||'light' } catch
 </head>
 <body>
 <header><nav class="wrap">
-<a href={root} class="logo"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href={markUrl+'#codevilot'}/></svg>Codevilot</a>
+<a href={root} class="logo" aria-label="Codevilot"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href={markUrl+'#codevilot'}/></svg>Codevilot</a>
 <a href={root+'#articles'}>{ko?'기술 글':'Articles'}</a><a href={root+'tools/'}>{ko?'도구 모음':'Tools'}</a>
-<a id="language" href={alternate} hreflang={ko?'en':'ko'} aria-label={ko?'Switch to English':'한국어로 전환'} title={ko?'English':'한국어'}>{ko?'EN':'KO'}</a>
+<a class="resume-link" href={rootFor('ko')+'resume/'} hreflang="ko" aria-current={resume?'page':undefined}>{ko?'이력서':'Resume'}</a>
+{!resume && <a id="language" href={alternate} hreflang={ko?'en':'ko'} aria-label={ko?'Switch to English':'한국어로 전환'} title={ko?'English':'한국어'}>{ko?'EN':'KO'}</a>}
 <button id="search" aria-label={ko?'검색 (⌘ K)':'Search (⌘ K)'}><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>⌘ K</kbd></button>
 <button id="theme" aria-label={ko?'밝은 테마와 어두운 테마 전환':'Toggle color theme'}><svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3a9 9 0 1 0 10.8 11Z"/></svg></button>
 </nav></header>
@@ -52,12 +54,12 @@ try { document.documentElement.dataset.theme=localStorage.theme||'light' } catch
 </dialog>
 <script>
 const korean=document.documentElement.lang==='ko'
-const language=document.querySelector<HTMLAnchorElement>('#language')!
-language.addEventListener('click',()=>{
-  const url=new URL(language.href)
+const language=document.querySelector<HTMLAnchorElement>('#language')
+language?.addEventListener('click',function(){
+  const url=new URL(this.href)
   url.search=location.search
   if(location.hash==='#articles') url.hash=location.hash
-  language.href=url.href
+  this.href=url.href
   try{localStorage.setItem('codevilot.language',korean?'en':'ko')}catch{}
 })
 const dialog=document.querySelector('dialog')!
