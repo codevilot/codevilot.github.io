@@ -21,3 +21,13 @@ aside a:not(.active,:hover){color:var(--muted)}
 @media(max-width:950px){aside{display:none}.reading{margin-top:36px;grid-template-columns:minmax(0,740px)}article{font-size:17px}}
 
 article img{display:block;max-width:100%;height:auto;margin:1.5rem auto}
+
+.research-flow{margin:2em 0;display:grid;gap:8px;font-size:16px;line-height:1.5}
+.research-flow div{background:var(--wash);padding:14px 16px;border-left:3px solid var(--line)}
+.research-flow b,.research-flow small{display:block}
+.research-flow b{color:var(--accent)}
+.research-flow small,.research-flow figcaption{color:var(--muted);font-size:15px}
+.research-flow svg{width:100px;justify-self:center;fill:none;stroke:var(--accent);stroke-width:2}
+.research-flow section{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.research-flow section div{padding:12px}
+.research-flow figcaption{margin-top:6px}

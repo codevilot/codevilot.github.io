@@ -20,8 +20,10 @@ const markUrl=base+'mark.svg?v=mustache-2'
 <link rel="preload" href={uiFont} as="font" type="font/woff2" crossorigin="anonymous" fetchpriority="high"/>
 {ko && <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin="anonymous"/>}
 <title>{title}</title>
+<link rel="alternate" type="application/rss+xml" title={ko?'Codevilot 기술 글':'Codevilot Articles'} href={root+'rss.xml'}/>
+{!noindex && <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>}
 {noindex && <meta name="robots" content="noindex"/>}
-{!resume && <link rel="alternate" hreflang={ko?'en':'ko'} href={alternate}/>}
+{!resume && <link rel="alternate" hreflang={ko?'en':'ko'} href={new URL(alternate,Astro.site)}/>}
 <script is:inline define:vars={{alternate}}>
 try {
   if(document.documentElement.lang==='en' && localStorage.getItem('codevilot.language')==='ko'){
@@ -46,7 +48,10 @@ try { document.documentElement.dataset.theme=localStorage.theme||'light' } catch
 <button id="theme" aria-label={ko?'밝은 테마와 어두운 테마 전환':'Toggle color theme'}><svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3a9 9 0 1 0 10.8 11Z"/></svg></button>
 </nav></header>
 <main><slot/></main>
-<footer class="wrap">© Codevilot<a href="#top">{ko?'맨 위로':'Back to top'} ↑</a></footer>
+<footer class="wrap">
+<span>© Codevilot</span>
+<a href={root+'rss.xml'} type="application/rss+xml" aria-label={ko?'RSS 구독':'RSS feed'}>RSS</a>
+<a href="#top">{ko?'맨 위로':'Back to top'} ↑</a></footer>
 <dialog data-index={base+"search.json"}>
 <form method="dialog"><input type="search" placeholder={ko?'제목, 분류, 본문 검색':'Search titles, topics and text'} aria-label={ko?'기술 글 검색':'Search articles'} autofocus/><button>{ko?'닫기':'Close'}</button></form>
 {articles.map(p=><a href={link(p.id,lang)} data-id={p.id}>{p.data.title}<small>{p.data.tag}</small></a>)}

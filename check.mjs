@@ -1,10 +1,12 @@
+import {checkPublishing} from './scripts/check-publishing.mjs'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:'chrome'})
 try {
 const p=await browser.newPage({viewport:{width:1360,height:920},permissions:['clipboard-read','clipboard-write']})
 p.setDefaultTimeout(8000)
-p.on('pageerror',e=>console.log(e))
+const errors=[]
+p.on('pageerror',e=>errors.push(e.message))
 const home=process.env.TEST_URL||'http://127.0.0.1:4322/'
 await p.addInitScript(() => {
   function firstFrame(){
@@ -23,11 +25,14 @@ await p.waitForURL(home+'ko/')
 assert.equal(await p.locator('#articles h2').textContent(),'기술 글')
 await p.goto(home)
 await p.waitForURL(home+'ko/')
-await p.locator('.row').first().click()
-await p.waitForURL(home+'ko/posts/369/')
+const first=p.locator('.row:visible').first()
+const href=await first.getAttribute('href')
+assert.match(href,/^\/ko\/posts\/[^/]+\/$/)
+await first.click()
+await p.waitForURL(new URL(href,home).href)
 await p.click('#language')
-await p.waitForURL(home+'posts/369/')
-assert.match(await p.locator('h1').textContent(),/Diagnosing/)
+await p.waitForURL(new URL(href.slice(3),home).href)
+assert.ok((await p.locator('h1').textContent()).trim())
 await p.goto(home)
 await p.click('#play')
 const still=await p.locator('canvas').evaluate(c=>c.toDataURL())
@@ -86,7 +91,7 @@ await p.locator('.snippet button').first().click()
 assert.ok((await p.evaluate(()=>navigator.clipboard.readText())).includes('Camera'))
 await p.click('#theme')
 await p.setViewportSize({width:390,height:844})
-for(const path of ['','posts/369/','posts/368/','posts/367/','posts/366/','posts/365/','posts/364/','posts/340/','posts/331/','posts/3/','tools/']){
+for(const path of ['','posts/371/','posts/370/','posts/369/','posts/368/','posts/367/','posts/366/','posts/365/','posts/364/','posts/340/','posts/331/','posts/3/','tools/']){
  const response=await p.goto(home+path)
  assert.equal(response.status(),200)
  await p.evaluate(()=>document.fonts.ready)
@@ -100,4 +105,6 @@ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320)
 await p.click('nav a[href$="#articles"]')
 await p.getByRole('link',{name:'Tools'}).click()
 await p.waitForURL('**/tools/')
+await checkPublishing(p,home)
+assert.deepEqual(errors,[])
 } finally {await browser.close()}
