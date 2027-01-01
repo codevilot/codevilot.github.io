@@ -20,7 +20,7 @@ const list=await posts(lang)
 </script>
 <section class="hero">
  <div class="wrap stage">
- <button id="combine" style={{'--still-light':'url('+base+'layers-light.webp)', '--still-dark':'url('+base+'layers-dark.webp)'}} aria-label={ko?'세 계층 결합하기':'Combine the three layers'}>
+ <button disabled id="combine" style={{'--still-light':'url('+base+'layers-light.webp)', '--still-dark':'url('+base+'layers-dark.webp)'}} aria-label={ko?'세 계층 결합하기':'Combine the three layers'}>
   <canvas aria-hidden="true"></canvas>
  </button>
  <div class="intro">
@@ -62,7 +62,7 @@ import '../omniware'
 .stage{position:relative;height:clamp(470px,38vw,570px);display:flex;align-items:center}
 #combine{position:absolute;right:-4%;width:64%;height:100%;top:0;touch-action:manipulation}
 canvas{display:block;width:100%;height:100%}
-.intro{z-index:1;pointer-events:none}
+.intro{z-index:1}
 .label,.caption,.heading{display:flex;align-items:center;gap:12px}
 .label{font-weight:600;letter-spacing:.13em;color:var(--accent)}
 .label:before{content:'';background:var(--brand);width:8px;height:8px}
