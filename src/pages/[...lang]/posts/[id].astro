@@ -12,18 +12,42 @@ export async function getStaticPaths(){
 const ko=Astro.params.lang==='ko'
 const root=rootFor(ko?'ko':'en')
 const {post}=Astro.props
-const {title,date,tag}=post.data
+const {title,date,tag,essay}=post.data
+const canonical=new URL(Astro.url.pathname,Astro.site)
 const {Content,headings}=await render(post)
 const toc=headings.filter(h=>h.depth===(headings.some(x=>x.depth===2)?2:3))
 ---
 <Layout title={title+' | Codevilot'}>
+<Fragment slot="head">
+{essay && <>
+<link rel="alternate" hreflang={ko?'ko':'en'} href={canonical}/>
+<meta name="description" content={essay.description}/>
+<meta name="author" content={essay.author}/>
+<meta property="og:type" content="article"/>
+<meta property="og:title" content={title}/>
+<meta property="og:description" content={essay.description}/>
+<meta property="og:url" content={canonical.href}/>
+<meta property="og:locale" content={ko?'ko_KR':'en_US'}/>
+<meta property="og:image" content={new URL(essay.image,Astro.site).href}/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content={title}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta property="article:published_time" content={date}/>
+<meta property="article:modified_time" content={essay.updated}/>
+<meta property="article:section" content={tag}/>
+{essay.keywords.map(keyword=><meta property="article:tag" content={keyword}/>)}
+</>}
+</Fragment>
 <progress max="1" value="0" aria-label={ko?'읽기 진행률':'Reading progress'}></progress>
 <div class="wrap reading">
 <article>
 <a href={root+'#articles'}>← {ko?'기술 글':'Articles'}</a>
 <h1>{title}</h1>
-<div class="mono">{tag} &nbsp; / &nbsp; {date}</div>
-{!ko && <small class="translation">Machine-translated from Korean. <a href={rootFor('ko')+'posts/'+post.id+'/'}>Read the original</a></small>}
+<div class="mono">{tag} &nbsp; / &nbsp; <time datetime={date}>{date}</time>
+{essay && <><br/>{essay.author} · {ko?'수정':'Updated'} <time datetime={essay.updated}>{essay.updated}</time></>}
+</div>
+{!essay && !ko && <small class="translation">Machine-translated from Korean. <a href={rootFor('ko')+'posts/'+post.id+'/'}>Read the original</a></small>}
 <Content/>
 </article>
 <aside><b>{ko?'이 글의 목차':'On this page'}</b>{toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}</aside>
