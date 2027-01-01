@@ -1,0 +1,9 @@
+hard 0.0.1
+
+device bench_arm {
+    observe c.f64 vendor.so read_positions
+    units rad
+    order 1 2 0
+    joints axis_ 1..2
+    joint wrist
+}
