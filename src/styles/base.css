@@ -66,3 +66,10 @@ nav #language{font:600 13px CodevilotUI,CodevilotText,sans-serif;letter-spacing:
 nav #language:hover{color:var(--accent)}
 @media(max-width:480px){nav{gap:11px;font-size:13px}.logo{font-size:16px}}
 @media(max-width:370px){nav{gap:8px}.logo{font-size:14px}.logo .mark{width:22px}nav #language{font-size:12px}}
+nav .resume-link[aria-current]{color:var(--accent)}
+@media(max-width:860px){nav:has(.resume-link){gap:16px}}
+@media(max-width:520px){nav:has(.resume-link){gap:10px}}
+@media(max-width:430px){
+ nav:has(.resume-link) .logo{font-size:0;gap:0;margin:0}
+ nav:has(.resume-link){justify-content:space-between;gap:6px}
+}

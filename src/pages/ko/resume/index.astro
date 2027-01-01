@@ -1,0 +1,79 @@
+---
+import Layout from '../../../components/Layout.astro'
+import {profile as p,experience,sections} from '../../../resume/profile'
+import '../../../resume/resume.css'
+---
+<Layout title={p.name+' 이력서 | Codevilot'} noindex>
+ <div class="resume wrap">
+  <div class="resume-tools">
+   <span class="mono">RESUME</span>
+   {['docx','pdf'].map(format=>
+    <a href={'./resume.'+format} download={p.name+'_이력서.'+format}>
+     <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/>
+     </svg>{format.toUpperCase()} 저장
+    </a>
+   )}
+  </div>
+  <div class="resume-status" role="status"></div>
+  <article>
+   <h1>{p.name}<span>.</span></h1>
+   <div class="position">{p.role}</div>
+   <div class="contacts">
+    <a href={'mailto:'+p.email}>{p.email}</a>
+    <a href={'https://'+p.github}>{p.github}</a>
+    <a href={'https://'+p.blog+'/ko/'}>{p.blog}</a>
+    <a href={'https://'+p.linkedin+'/'}>LinkedIn</a>
+   </div>
+   <p>{p.summary.map(line=><span>{line}</span>)}</p>
+   <section>
+    <h2>경력</h2>
+    {experience.map(job=>
+     <div class="job">
+      <div class="period">{job.period}</div>
+      <div>
+       <h3>{job.company}<span>{job.role}</span></h3>
+       <ul>{job.items.map(([title,body])=><li><strong>{title}</strong> {body}</li>)}</ul>
+      </div>
+     </div>
+    )}
+   </section>
+   {sections.map(section=>
+    <section>
+     <h2>{section.title}</h2>
+     <dl>{section.rows.map(([label,value,url])=><div><dt>{url?<a href={url}>{label}</a>:label}</dt><dd>{value}</dd></div>)}</dl>
+    </section>
+   )}
+  </article>
+  <aside aria-label="관련 보도">
+   <strong>관련 보도</strong>
+   <a href="https://zdnet.co.kr/view/?no=20260310130511">ZDNet Korea · 하빌리스 콘솔 플랫폼 전략 ↗</a>
+   <a href="https://www.etnews.com/20260304000268">전자신문 · 하빌리스 베타 공개 ↗</a>
+  </aside>
+ </div>
+</Layout>
+<script>
+ const status=document.querySelector<HTMLElement>('.resume-status')!
+ for(const button of document.querySelectorAll<HTMLAnchorElement>('.resume-tools a')){
+  button.addEventListener('click',async event=>{
+   event.preventDefault()
+   if(document.querySelector('.resume-tools [aria-busy=true]'))return
+   button.setAttribute('aria-busy','true')
+   status.textContent=button.download.endsWith('.pdf')?'PDF를 만들고 있습니다…':'DOCX를 만들고 있습니다…'
+   try{
+    const response=await fetch(button.href)
+    if(!response.ok)throw new Error()
+    const file=document.createElement('a')
+    file.href=URL.createObjectURL(await response.blob())
+    file.download=button.download
+    file.click()
+    setTimeout(()=>URL.revokeObjectURL(file.href),30000)
+    status.textContent=''
+   }catch{
+    status.textContent='파일을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.'
+   }finally{
+    button.removeAttribute('aria-busy')
+   }
+  })
+ }
+</script>
